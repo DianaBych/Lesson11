@@ -9,15 +9,28 @@ interface Todo {
 }
 
 async function loadTodo(num: number): Promise<Todo | null> {
-  const data = await fetch(`https://jsonplaceholder.typicode.com/todos/${num}`);
+  try {
+    const data = await fetch(`https://jsonplaceholder.typicode.com/todos/${num}`);
 
-  if (data.ok) {
-    const result: Todo = await data.json();
+    if (data.ok) {
+      const result: Todo = await data.json();
+      return result;
+    }
 
-    return result;
+    return null;
+  } catch (error) {
+    return null;
   }
-
-  return null;
 }
 
-// loadTodos([1, 2, 3]).then((result) => console.log(result)); // [1, 2, 3] или [1, null, 3]
+async function loadTodos(ids: number[]): Promise<(number | null)[] | null> {
+  try {
+    const todos = await Promise.all(ids.map((id) => loadTodo(id)));
+
+    return todos.map((todo) => todo?.id ?? null);
+  } catch (error) {
+    return null;
+  }
+}
+
+loadTodos([1, 2, 3]).then((result) => console.log(result)); // [1, 2, 3] или [1, null, 3]
